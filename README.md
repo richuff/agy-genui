@@ -1,6 +1,6 @@
 # agy-genui
 
-> **🌐 [简体中文](./README_zh.md)**
+> **🌐 [简体中文](./README.zh-CN.md)**
 
 **Generative UI for Antigravity** — render interactive UI components inline in assistant replies from declarative JSON, via Antigravity's native `<agent-embed>`.
 
@@ -99,7 +99,7 @@ See [SKILL.md](./skills/agy-genui/SKILL.md) for the full DSL reference and compo
 ```
 agy-genui/
 ├── plugin.json                  # plugin manifest
-├── README.md / README_zh.md     # docs
+├── README.md / README.zh-CN.md     # docs
 ├── LICENSE                      # MIT
 ├── assets/logo.svg              # plugin logo
 └── skills/agy-genui/

@@ -99,7 +99,7 @@ echo '{"type":"stat","label":"Token","value":"1.2M"}' | \
 ```
 agy-genui/
 ├── plugin.json                  # 插件清单
-├── README.md / README_zh.md     # 文档
+├── README.md / README.zh-CN.md     # 文档
 ├── LICENSE                      # MIT
 ├── assets/logo.svg              # 插件 logo
 └── skills/agy-genui/
