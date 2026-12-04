@@ -21,12 +21,12 @@ description: Antigravity Generative UI 技能。让模型通过声明式 JSON DS
 
 ## 组件库
 
-### 已实现（v1.0.0，零外部依赖、CSP 安全）
+### 已实现（v1.2.0，零外部依赖、CSP 安全）
 
 | 类别 | 组件 | 描述 |
 |------|------|------|
 | **数据展示** | `stat` | KPI 卡片，支持 eyebrow、delta、sparkline |
-| | `table` | 可排序/筛选/分页表格，支持 number/currency/badge/bar/sparkline 列 |
+| | `table` | 高级数据表：顶部工具栏、14 种单元格类型、千分位/货币/日期/时长精确格式化、sticky 表头与首列、单列/Shift 多列排序、条件筛选、列显隐、密度切换、汇总行、CSV 导出、行操作、分页、骨架/空态/错误态、窄屏卡片布局 |
 | | `progress` | 线性/环形进度条，支持 label/value/max/variant |
 | | `badge` | 状态徽章，支持 tone 变体 |
 | **图表** | `echart` | SVG 图表，支持 `line` / `area` / `bar` / `stackedBar` / `pie` / `donut` / `scatter`，带悬停提示、图例联动、十字准线 |
@@ -102,29 +102,105 @@ description: Antigravity Generative UI 技能。让模型通过声明式 JSON DS
 }
 ```
 
-#### `table` - 可交互表格
+#### `table` - 高级数据表（v1.2.0）
+
+支持顶部工具栏、14 种单元格类型、精确数字格式化（千分位不缩写）、多列排序（`Shift+点击`）、条件筛选、列显隐、舒适/紧凑密度切换、汇总行、CSV 导出（带 BOM，受限时降级剪贴板）、行操作回传、加载骨架/空态/错误态与 `<640px` 窄屏卡片式布局，完全向后兼容旧版 DSL。
+
+**顶层扩展字段（全部可选，旧字段原样支持）**
+
+| 字段 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `title` / `description` | string | — | 工具栏标题与副标题说明 |
+| `caption` | string | `title` | 表格无障碍 `<caption>`（屏幕阅读器可见） |
+| `density` | `"comfortable"` \| `"compact"` | `"comfortable"` | 行高密度：舒适 `44px` / 紧凑 `36px` |
+| `striped` | boolean | `false` | 是否开启轻微斑马纹 |
+| `stickyHeader` | boolean | `true` | 长表滚动时表头固定并带轻模糊 |
+| `maxHeight` | number \| string | 超过 12 行自动 `520px` | 表格纵向滚动容器最大高度 |
+| `rowKey` | string | `"id"` | 行唯一键字段，用于选中与展开状态保持 |
+| `selectable` | boolean | `false` | 开启行多选复选框（含全选当前页与已选计数） |
+| `expandable` | boolean \| `{ key }` | `false` | 开启行展开详情（默认读 `row._detail`，否则展示全字段） |
+| `sortable` / `filterable` / `exportable` | boolean | `true` | 排序、搜索筛选、CSV 导出总开关 |
+| `toolbar` | boolean \| object | `{}` | 传 `false` 隐藏工具栏；或按项配置 `{ search, filter, columns, density, export, count, searchPlaceholder }` |
+| `footer` | boolean \| `{ label }` | 自动 | 任意可见列配置了 `summary` 时自动显示汇总行 |
+| `pagination` | boolean \| `{ pageSize, pageSizeOptions }` | `pageSizeOptions: [10,20,50,100]` | 分页配置；超过 10,000 行自动开启 50 条/页分页保护 |
+| `empty` | string \| `{ title, description, action }` | — | 空状态文案与可选动作按钮 |
+| `loading` / `error` | boolean / string \| `{ title, message, action }` | — | 骨架屏加载态 / 错误提示态 |
+| `rowActions` | array | `[]` | 行尾操作：`{ label, action, tone, icon }`（1–2 项内联，≥3 项自动折叠为 `⋯` 菜单；`action` 支持 `{{row.xxx}}` 模板） |
+
+**列字段（`columns[]`）**
+
+| 字段 | 说明 |
+|---|---|
+| `key` / `title` / `description` | 字段键、表头名、表头悬停提示 |
+| `type` | 14 种类型：`text`、`number`（千分位不缩写）、`currency`、`percent`、`date`、`duration`、`badge`、`bar`（轨道+数值）、`progress`、`sparkline`、`link`、`tags`、`boolean`、`delta` |
+| `align` | `"left"` \| `"center"` \| `"right"`（数值类默认右对齐 + `tabular-nums`） |
+| `width` / `minWidth` | 列宽与最小宽度（数字按 px 或 CSS 长度） |
+| `wrap` | `true` 时允许换行，默认单行省略并悬停展示完整 `title` |
+| `hidden` | 初始隐藏该列，用户可在「列」菜单中随时勾选显示 |
+| `summary` | 汇总计算：`"sum"` \| `"avg"` \| `"count"` \| `"min"` \| `"max"` 或 `{ op, label }` |
+| `currency` / `format` | `currency` 默认 `"CNY"`（若 `format` 以 `$`/`€`/`£` 开头自动推断）；`format` 支持 `Intl` 选项对象或格式串（如 `"$0,0.00"`、`date` 支持 `"date"`/`"datetime"`/`"time"`/`"relative"`） |
+| `mapping` / `tone` | `badge` 状态映射（值 → tone 或 `{ tone, label }`）；`bar`/`progress`/`sparkline` 色调：`success`/`warning`/`error`/`info`/`purple`/`gray` |
+
+**示例 1：完整业务监控表（工具栏 + 多类型 + 汇总 + 分页 + 行操作）**
 ```json
 {
   "type": "table",
+  "title": "Agent 会话执行台账",
+  "description": "支持搜索、状态筛选、Shift+点击多列排序、列显隐与 CSV 导出",
+  "stickyHeader": true,
+  "selectable": true,
+  "expandable": { "key": "_detail" },
+  "exportable": true,
+  "pagination": { "pageSize": 20, "pageSizeOptions": [10, 20, 50, 100] },
   "columns": [
-    { "key": "name", "title": "会话", "sortable": true },
-    { "key": "tokens", "title": "Token", "type": "number", "sortable": true },
-    { "key": "cost", "title": "费用", "type": "currency", "format": "$0.00" },
-    { "key": "status", "title": "状态", "type": "badge", "mapping": { "active": "success", "idle": "gray" } }
+    { "key": "name", "title": "会话", "sortable": true, "summary": { "op": "count", "label": "计数" } },
+    { "key": "status", "title": "状态", "type": "badge", "mapping": { "active": { "tone": "success", "label": "运行中" }, "idle": { "tone": "gray", "label": "空闲" } } },
+    { "key": "tokens", "title": "Token", "type": "number", "sortable": true, "summary": "sum" },
+    { "key": "cost", "title": "费用", "type": "currency", "currency": "USD", "format": "$0,0.00", "summary": "sum" },
+    { "key": "cacheHit", "title": "缓存命中", "type": "percent", "summary": "avg" },
+    { "key": "latency", "title": "耗时", "type": "duration", "summary": "avg" },
+    { "key": "trend", "title": "趋势", "type": "sparkline", "sortable": false }
   ],
   "data": [
-    { "name": "会话 A", "tokens": 12000, "cost": 0.12, "status": "active" },
-    { "name": "会话 B", "tokens": 8000, "cost": 0.08, "status": "idle" }
+    { "id": "s1", "name": "会话 A", "status": "active", "tokens": 128450, "cost": 1.75, "cacheHit": 0.914, "latency": 4820, "trend": [20, 34, 48, 62] },
+    { "id": "s2", "name": "会话 B", "status": "idle", "tokens": 8040, "cost": 0.12, "cacheHit": 0.85, "latency": 1240, "trend": [18, 16, 15, 14] }
   ],
-  "sortable": true,
-  "filterable": true,
-  "exportable": true,
-  "pagination": { "pageSize": 20 },
   "rowActions": [
-    { "label": "查看详情", "action": { "type": "open_session", "payload": { "sessionId": "{{row.id}}" } } }
+    { "label": "查看详情", "icon": "eye", "action": { "type": "open_session", "payload": { "sessionId": "{{row.id}}" } } },
+    { "label": "删除", "icon": "trash", "tone": "error", "action": { "type": "custom", "payload": { "op": "delete", "id": "{{row.id}}" } } }
   ]
 }
 ```
+
+**示例 2：紧凑财务明细表（斑马纹 + 美元货币 + 环比反转色 + 长文本换行）**
+```json
+{
+  "type": "table",
+  "title": "月度云资源账单",
+  "density": "compact",
+  "striped": true,
+  "footer": { "label": "合计" },
+  "columns": [
+    { "key": "service", "title": "服务项", "sortable": true },
+    { "key": "calls", "title": "调用次数", "type": "number", "summary": "sum" },
+    { "key": "amount", "title": "金额", "type": "currency", "currency": "USD", "format": "$0,0.00", "summary": "sum" },
+    { "key": "mom", "title": "环比", "type": "delta", "unit": "%", "invertColor": true },
+    { "key": "remark", "title": "说明", "type": "text", "wrap": true }
+  ],
+  "data": [
+    { "service": "Gemini API", "calls": 1842900, "amount": 412.85, "mom": -8.4, "remark": "启用 Prompt Cache 后单次推理成本下降。" },
+    { "service": "向量检索", "calls": 625400, "amount": 189.00, "mom": 3.2, "remark": "包含 3 副本与夜间快照存储。" }
+  ]
+}
+```
+
+> 完整 14 种列类型 + 空态/骨架屏/错误态示例见 `src/example-table.spec.json`。
+
+**模型生成 `table` 的最佳实践建议**
+- **控制默认可见列数**：建议核心可见列保持在 **4–8 列**；次要/长说明列可标记 `"hidden": true` 让用户按需勾选展开，避免窄窗过度横向滚动。
+- **数据量与分页**：超过 **15 行** 建议开启 `pagination: { pageSize: 10 | 20 }`；超过 **5,000 行** 建议先聚合或在服务端截断后仅展示 Top N，渲染器在超过 10,000 行时会自动开启分页保护。
+- **精确数值与格式**：表格内 `number` / `currency` 传原始数值（如 `128450`、`12.64`），不要预先拼成 `"128.5K"` 或 `"$12.64"`，以保证数值排序、汇总计算与 `tabular-nums` 对齐正确；趋势概览卡片才用 `stat` 的缩写格式。
+- **长文本处理**：默认单行截断 + tooltip 足够清晰；仅对「备注/描述」等必须全文阅读的列显式设置 `"wrap": true`。
 
 #### `echart` - 图表（含交互）
 
@@ -455,6 +531,7 @@ echo '{"type":"stat","label":"Token","value":"1.2M"}' | node skills/agy-genui/sr
 
 ## 版本历史
 
+- v1.2.0 - 高级数据表全面升级：新增顶部工具栏（搜索/条件筛选/列显隐/舒适与紧凑密度/CSV 导出）、14 种单元格类型与精确千分位/货币/日期/时长/增幅格式化、sticky 毛玻璃表头与首列边缘阴影、单列与 Shift+多列排序、汇总 footer 行、内联与溢出菜单行操作、可选中与可展开行、骨架加载/富空状态/错误态，以及 `<640px` 窄屏卡片式布局
 - v1.1.0 - 图表引擎强化：新增 `line`（真折线）/ `area` / `stackedBar` / `donut` / `scatter`；
   加入悬停高亮、图例悬停联动与点击显隐、十字准线、饼图扇区外扩与中心数值切换、
   浮动 tooltip；坐标轴智能刻度与标签抽稀

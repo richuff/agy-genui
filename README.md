@@ -24,7 +24,7 @@ Model → ```agy-ui {JSON} ``` → build.mjs → self-contained widget.html → 
 
 ## Features
 
-- **20 ready components** — stat (with sparkline/delta), sortable/filterable/paginated table, **7 interactive SVG chart types** (line/area/bar/grouped/stacked/pie/donut/scatter with hover tooltips, legend toggle and crosshair), progress (linear/ring), diff, tabs, accordion, card, row, timeline, tree, form, quiz, button, callout, badge, code, plot, markdown, image
+- **20 ready components** — stat (with sparkline/delta), **advanced data table** (toolbar, 14 typed cells including precise currency/percent/date/duration/delta/sparkline/bar/progress/tags/link/boolean, sticky header & first column, multi-column Shift+sort, facet filter, column visibility, density toggle, summary footer, CSV export, row actions, skeleton/empty/error states, and mobile card layout), **7 interactive SVG chart types** (line/area/bar/grouped/stacked/pie/donut/scatter with hover tooltips, legend toggle and crosshair), progress (linear/ring), diff, tabs, accordion, card, row, timeline, tree, form, quiz, button, callout, badge, code, plot, markdown, image
 - **Zero dependencies** — no CDN, no npm runtime; everything inlined into one HTML file
 - **CSP-safe** — `default-src 'none'`, no `eval`, no external scripts
 - **Theme-aware** — CSS variables adapt to Antigravity light/dark themes
@@ -126,7 +126,7 @@ agy-genui/
 
 ## Status
 
-v1.0.0 — base component library implemented. Planned (not yet implemented): `three` (3D), `mermaid`, `video`, `audio`, `carousel`, full ECharts option mode. See SKILL.md for the authoritative whitelist.
+v1.2.0 — upgraded advanced data table engine (14 cell types, toolbar, sticky header/column, multi-sort, summary footer, CSV export, row actions, mobile card mode) alongside interactive SVG charts and base components. Planned (not yet implemented): `three` (3D), `mermaid`, `video`, `audio`, `carousel`, full ECharts option mode. See SKILL.md for the authoritative whitelist.
 
 ## License
 

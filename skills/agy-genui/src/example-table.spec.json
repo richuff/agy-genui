@@ -1,0 +1,177 @@
+{
+  "title": "agy-genui 高级数据表全特性演示",
+  "description": "覆盖 14 种单元格类型、顶部工具栏、多列排序（Shift+点击）、汇总行、行操作、可选中/展开、分页与空态/加载态/错误态",
+  "items": [
+    {
+      "type": "tabs",
+      "tabs": [
+        {
+          "label": "Agent 运行明细（全列类型）",
+          "content": {
+            "type": "table",
+            "title": "Agent 会话执行台账",
+            "description": "支持 120ms 防抖搜索、条件筛选、Shift+点击多列排序、列显隐、密度切换与 CSV 导出",
+            "caption": "最近 24 条 Agent 会话执行与成本明细",
+            "density": "comfortable",
+            "striped": false,
+            "stickyHeader": true,
+            "maxHeight": 460,
+            "rowKey": "id",
+            "selectable": true,
+            "expandable": { "key": "_detail" },
+            "exportable": true,
+            "filterable": true,
+            "sortable": true,
+            "footer": { "label": "筛选汇总" },
+            "pagination": {
+              "pageSize": 10,
+              "pageSizeOptions": [10, 20, 50, 100]
+            },
+            "columns": [
+              { "key": "name", "title": "会话任务", "minWidth": 170, "sortable": true, "summary": { "op": "count", "label": "计数" }, "description": "任务名称（横向滚动时首列固定）" },
+              {
+                "key": "status",
+                "title": "状态",
+                "type": "badge",
+                "sortable": true,
+                "mapping": {
+                  "completed": { "tone": "success", "label": "已完成" },
+                  "running": { "tone": "info", "label": "运行中" },
+                  "review": { "tone": "warning", "label": "待复核" },
+                  "failed": { "tone": "error", "label": "失败" }
+                }
+              },
+              { "key": "tokens", "title": "Token 数", "type": "number", "sortable": true, "summary": "sum" },
+              { "key": "cost", "title": "费用 (CNY)", "type": "currency", "currency": "CNY", "format": "¥0,0.00", "sortable": true, "summary": "sum" },
+              { "key": "costUsd", "title": "费用 (USD)", "type": "currency", "currency": "USD", "format": "$0,0.00", "hidden": true, "summary": "sum" },
+              { "key": "cacheHit", "title": "缓存命中率", "type": "percent", "sortable": true, "summary": "avg" },
+              { "key": "delta", "title": "环比变化", "type": "delta", "unit": "%", "sortable": true },
+              { "key": "latency", "title": "耗时", "type": "duration", "sortable": true, "summary": "avg" },
+              { "key": "load", "title": "上下文负载", "type": "bar", "max": 100, "tone": "info", "sortable": true },
+              { "key": "progress", "title": "任务进度", "type": "progress", "sortable": true },
+              { "key": "trend", "title": "7日趋势", "type": "sparkline", "sortable": false },
+              { "key": "cached", "title": "缓存启用", "type": "boolean", "labels": ["已启用", "未启用"], "sortable": true },
+              { "key": "tags", "title": "标签", "type": "tags", "sortable": false },
+              { "key": "doc", "title": "报告链接", "type": "link", "sortable": false },
+              { "key": "updatedAt", "title": "更新时间", "type": "date", "format": "datetime", "sortable": true },
+              { "key": "notes", "title": "备注说明", "type": "text", "wrap": true, "minWidth": 200, "hidden": true }
+            ],
+            "rowActions": [
+              { "label": "查看详情", "icon": "eye", "action": { "type": "open_session", "payload": { "sessionId": "{{row.id}}", "name": "{{row.name}}" } } },
+              { "label": "复制 ID", "icon": "copy", "action": { "type": "copy", "payload": { "text": "{{row.id}}" } } },
+              { "label": "删除记录", "icon": "trash", "tone": "error", "action": { "type": "custom", "payload": { "op": "delete", "sessionId": "{{row.id}}" } } }
+            ],
+            "data": [
+              { "id": "ses-1001", "name": "WPF Fluent 2 界面全面改造", "status": "completed", "tokens": 148250, "cost": 12.64, "costUsd": 1.75, "cacheHit": 0.914, "delta": 14.2, "latency": 4820, "load": 74, "progress": 100, "trend": [28, 35, 42, 39, 55, 62, 74], "cached": true, "tags": ["WPF", "Fluent2", "UI"], "doc": { "label": "验收报告", "href": "https://example.com/reports/1001" }, "updatedAt": "2026-12-04T14:50:00+08:00", "notes": "完成全部 5 个独立窗口与 46 处 MessageBox 替换，Release 0 警告。", "_detail": { "模型": "Gemini 4", "分支": "main", "工具调用": "34 次", "备注": "16/16 单元测试通过，12 张视觉巡检截图全部 PASS" } },
+              { "id": "ses-1002", "name": "agy-genui 高级数据表引擎重构", "status": "running", "tokens": 96420, "cost": 8.15, "costUsd": 1.13, "cacheHit": 0.882, "delta": 6.8, "latency": 3150, "load": 62, "progress": 78, "trend": [15, 22, 26, 38, 45, 58, 62], "cached": true, "tags": ["Frontend", "Table", "CSP", "A11y"], "doc": { "label": "设计规范", "href": "https://example.com/reports/1002" }, "updatedAt": "2026-12-04T15:18:00+08:00", "notes": "实现 14 种单元格格式化与窄屏卡片布局。", "_detail": { "模型": "Gemini 4", "分支": "feat/table-v2", "工具调用": "19 次", "备注": "零依赖单文件内联构建中" } },
+              { "id": "ses-1003", "name": "LLM-KB 入库评审密级识别优化", "status": "completed", "tokens": 214900, "cost": 19.40, "costUsd": 2.69, "cacheHit": 0.946, "delta": -4.5, "latency": 12400, "load": 86, "progress": 100, "trend": [72, 78, 81, 80, 84, 88, 86], "cached": true, "tags": ["Python", "KB", "NLP"], "doc": { "label": "评审日志", "href": "https://example.com/reports/1003" }, "updatedAt": "2026-12-03T19:12:00+08:00", "notes": "补齐文末 20% 倒序扫描与去噪指纹去重。", "_detail": { "模型": "Claude 4.5", "分支": "fibo_work_dev", "工具调用": "42 次" } },
+              { "id": "ses-1004", "name": "3GPP 长文档结构化抽取压测", "status": "review", "tokens": 312800, "cost": 28.95, "costUsd": 4.02, "cacheHit": 0.765, "delta": 22.1, "latency": 84500, "load": 94, "progress": 88, "trend": [40, 52, 68, 75, 89, 92, 94], "cached": true, "tags": ["3GPP", "Stress"], "doc": { "label": "压测数据", "href": "https://example.com/reports/1004" }, "updatedAt": "2026-12-03T16:40:00+08:00", "notes": "22 份长文档已开启单字段降级容错，待 16 环境发版复验。", "_detail": { "模型": "GPT-5", "分支": "release/v2", "失败数": "0 / 22" } },
+              { "id": "ses-1005", "name": "SSH 会话管理器断线重连修复", "status": "failed", "tokens": 41200, "cost": 3.80, "costUsd": 0.53, "cacheHit": 0.412, "delta": -18.6, "latency": 192000, "load": 38, "progress": 35, "trend": [60, 55, 50, 48, 42, 40, 38], "cached": false, "tags": ["SSH", "MCP"], "doc": { "label": "故障单", "href": "https://example.com/reports/1005" }, "updatedAt": "2026-12-02T22:15:00+08:00", "notes": "远端跳板机超时导致测试中断，需要重试。", "_detail": { "错误码": "ETIMEDOUT", "目标主机": "172.29.27.21" } },
+              { "id": "ses-1006", "name": "图表引擎 SVG 十字准线与图例联动", "status": "completed", "tokens": 88320, "cost": 7.42, "costUsd": 1.03, "cacheHit": 0.901, "delta": 8.4, "latency": 2680, "load": 54, "progress": 100, "trend": [30, 34, 41, 44, 49, 51, 54], "cached": true, "tags": ["SVG", "Charts"], "doc": { "label": "示例页", "href": "https://example.com/reports/1006" }, "updatedAt": "2026-12-02T14:20:00+08:00", "notes": "支持 7 种图表类型与饼图扇区点击置顶。" },
+              { "id": "ses-1007", "name": "启动项管理器 UAC 批量提权审计", "status": "completed", "tokens": 64150, "cost": 5.28, "costUsd": 0.73, "cacheHit": 0.875, "delta": 0, "latency": 1940, "load": 45, "progress": 100, "trend": [45, 44, 46, 45, 45, 46, 45], "cached": true, "tags": ["Win32", "Security"], "doc": { "label": "审计报告", "href": "https://example.com/reports/1007" }, "updatedAt": "2026-12-01T18:05:00+08:00" },
+              { "id": "ses-1008", "name": "能量条组件 .NET 10 迁移与发布", "status": "completed", "tokens": 52780, "cost": 4.35, "costUsd": 0.60, "cacheHit": 0.829, "delta": -2.1, "latency": 6320, "load": 41, "progress": 100, "trend": [52, 49, 47, 45, 43, 42, 41], "cached": true, "tags": [".NET10", "Theme"], "doc": { "label": "发布说明", "href": "https://example.com/reports/1008" }, "updatedAt": "2026-12-01T11:30:00+08:00" },
+              { "id": "ses-1009", "name": "条件联网检索 SSRF 防护单测", "status": "completed", "tokens": 73900, "cost": 6.18, "costUsd": 0.86, "cacheHit": 0.932, "delta": 11.5, "latency": 890, "load": 51, "progress": 100, "trend": [20, 26, 33, 38, 42, 47, 51], "cached": true, "tags": ["Security", "SSRF", "Pytest"], "doc": { "label": "测试用例", "href": "https://example.com/reports/1009" }, "updatedAt": "2026-11-30T17:45:00+08:00" },
+              { "id": "ses-1010", "name": "Gerrit 合并冲突排查与 CI 验证", "status": "review", "tokens": 118600, "cost": 10.22, "costUsd": 1.42, "cacheHit": 0.794, "delta": 3.7, "latency": 18500, "load": 68, "progress": 90, "trend": [48, 52, 56, 61, 63, 66, 68], "cached": true, "tags": ["Git", "CI"], "doc": { "label": "Gerrit CL", "href": "https://example.com/reports/1010" }, "updatedAt": "2026-11-30T10:15:00+08:00" },
+              { "id": "ses-1011", "name": "上下文压缩策略 FTS5 索引调优", "status": "completed", "tokens": 185400, "cost": 15.80, "costUsd": 2.19, "cacheHit": 0.958, "delta": 19.3, "latency": 420, "load": 79, "progress": 100, "trend": [31, 44, 52, 60, 67, 73, 79], "cached": true, "tags": ["SQLite", "FTS5", "Perf"], "doc": { "label": "基准报告", "href": "https://example.com/reports/1011" }, "updatedAt": "2026-11-29T20:00:00+08:00" },
+              { "id": "ses-1012", "name": "前端 Vue-TSC 类型检查全量修复", "status": "completed", "tokens": 67200, "cost": 5.54, "costUsd": 0.77, "cacheHit": 0.864, "delta": -6.2, "latency": 9450, "load": 49, "progress": 100, "trend": [62, 58, 55, 53, 51, 50, 49], "cached": true, "tags": ["Vue", "TypeScript"], "doc": { "label": "变更清单", "href": "https://example.com/reports/1012" }, "updatedAt": "2026-11-29T15:10:00+08:00" },
+              { "id": "ses-1013", "name": "MCP 协议 JSON-RPC 2.0 兼容性巡检", "status": "completed", "tokens": 45900, "cost": 3.72, "costUsd": 0.52, "cacheHit": 0.912, "delta": 5.1, "latency": 1280, "load": 36, "progress": 100, "trend": [22, 25, 28, 30, 32, 34, 36], "cached": true, "tags": ["MCP", "Stdio"], "doc": { "label": "协议日志", "href": "https://example.com/reports/1013" }, "updatedAt": "2026-11-28T16:30:00+08:00" },
+              { "id": "ses-1014", "name": "多模型并发工作流异常恢复演练", "status": "failed", "tokens": 29400, "cost": 2.91, "costUsd": 0.40, "cacheHit": 0.355, "delta": -24.0, "latency": 3740000, "load": 29, "progress": 20, "trend": [55, 48, 44, 39, 35, 31, 29], "cached": false, "tags": ["Workflow", "Retry"], "doc": null, "updatedAt": "2026-11-28T09:20:00+08:00" },
+              { "id": "ses-1015", "name": "Obsidian REST API 大文档写入验证", "status": "completed", "tokens": 38600, "cost": 3.15, "costUsd": 0.44, "cacheHit": 0.895, "delta": 2.4, "latency": 760, "load": 33, "progress": 100, "trend": [25, 27, 29, 30, 31, 32, 33], "cached": true, "tags": ["Obsidian", "Docs"], "doc": { "label": "接口文档", "href": "https://example.com/reports/1015" }, "updatedAt": "2026-11-27T18:55:00+08:00" }
+            ]
+          }
+        },
+        {
+          "label": "紧凑财务与换行表",
+          "content": {
+            "type": "table",
+            "title": "月度云资源与模型账单",
+            "description": "紧凑密度（36px）+ 斑马纹 + 内联行操作 + 长文本自动换行 + null 排末尾",
+            "density": "compact",
+            "striped": true,
+            "stickyHeader": true,
+            "exportable": true,
+            "footer": { "label": "账单合计" },
+            "columns": [
+              { "key": "service", "title": "服务项", "minWidth": 140, "sortable": true },
+              { "key": "region", "title": "区域", "type": "badge", "mapping": { "cn-east": { "tone": "info", "label": "华东" }, "us-west": { "tone": "purple", "label": "美西" }, "global": { "tone": "gray", "label": "全球" } } },
+              { "key": "calls", "title": "调用次数", "type": "number", "sortable": true, "summary": "sum" },
+              { "key": "amountUsd", "title": "应付金额", "type": "currency", "currency": "USD", "format": "$0,0.00", "sortable": true, "summary": "sum" },
+              { "key": "mom", "title": "环比", "type": "delta", "unit": "%", "invertColor": true, "sortable": true },
+              { "key": "remark", "title": "费用说明（支持换行）", "type": "text", "wrap": true, "minWidth": 220 }
+            ],
+            "rowActions": [
+              { "label": "明细", "icon": "eye", "tone": "info", "action": { "type": "custom", "payload": { "service": "{{row.service}}" } } },
+              { "label": "导出", "icon": "copy", "action": { "type": "copy", "payload": { "text": "{{row.service}}: {{row.amountUsd}}" } } }
+            ],
+            "data": [
+              { "service": "Gemini API Inference", "region": "global", "calls": 1842900, "amountUsd": 412.85, "mom": -8.4, "remark": "启用 Prompt Cache 后输入 Token 命中率提升至 91%，单次推理成本显著下降。" },
+              { "service": "向量检索集群", "region": "cn-east", "calls": 625400, "amountUsd": 189.00, "mom": 3.2, "remark": "包含 3 个分片副本与夜间全量快照存储费用。" },
+              { "service": "对象存储归档", "region": "cn-east", "calls": 94120, "amountUsd": 24.60, "mom": 0, "remark": "低频访问层归档快照。" },
+              { "service": "测试环境沙箱", "region": "us-west", "calls": null, "amountUsd": 0, "mom": null, "remark": "本月暂停按量计费（用于演示 null 值在升降序时始终排在末尾）。" }
+            ]
+          }
+        },
+        {
+          "label": "空态 / 加载 / 错误",
+          "content": {
+            "type": "card",
+            "title": "特殊状态展示",
+            "items": [
+              {
+                "type": "table",
+                "title": "空状态示例",
+                "description": "内联 SVG 图标 + 标题 + 说明 + 可选回传动作按钮",
+                "toolbar": { "search": false, "columns": false, "density": false, "export": false },
+                "columns": [
+                  { "key": "name", "title": "名称" },
+                  { "key": "status", "title": "状态", "type": "badge" },
+                  { "key": "updatedAt", "title": "时间", "type": "date" }
+                ],
+                "data": [],
+                "empty": {
+                  "title": "尚未创建监控规则",
+                  "description": "添加一条成本阈值或延迟告警规则，异常时自动通知。",
+                  "action": {
+                    "label": "新建告警规则",
+                    "action": { "type": "custom", "payload": { "intent": "create_alert_rule" } }
+                  }
+                }
+              },
+              {
+                "type": "table",
+                "title": "骨架加载状态（loading: true）",
+                "loading": true,
+                "toolbar": { "search": false, "columns": false, "density": false, "export": false },
+                "columns": [
+                  { "key": "name", "title": "会话" },
+                  { "key": "tokens", "title": "Token", "type": "number" },
+                  { "key": "cost", "title": "费用", "type": "currency" },
+                  { "key": "status", "title": "状态", "type": "badge" }
+                ],
+                "data": []
+              },
+              {
+                "type": "table",
+                "title": "错误状态示例（error）",
+                "toolbar": { "search": false, "columns": false, "density": false, "export": false },
+                "columns": [
+                  { "key": "name", "title": "节点" },
+                  { "key": "latency", "title": "耗时", "type": "duration" }
+                ],
+                "data": [],
+                "error": {
+                  "title": "无法拉取遥测数据",
+                  "message": "连接超时（504 Gateway Timeout），请检查本地代理或重试拉取。",
+                  "action": {
+                    "label": "重新拉取",
+                    "action": { "type": "trigger_skill", "skill": "agy-stats", "payload": { "retry": true } }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

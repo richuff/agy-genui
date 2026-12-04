@@ -24,7 +24,7 @@ Antigravity 原生支持 `<agent-embed src="file:///.../widget.html">` 内联小
 
 ## 特性
 
-- **20 个现成组件** —— stat（含 sparkline/delta）、可排序/筛选/分页表格、SVG 图表（柱/线/饼）、进度条（线性/环形）、diff、tabs、accordion、card、row、timeline、tree、form、quiz、button、callout、badge、code、plot、markdown、image
+- **20 个现成组件** —— stat（含 sparkline/delta）、**高级数据表**（顶部工具栏、14 种单元格类型、精确千分位与货币/日期/时长/增幅格式化、sticky 表头与首列阴影、单列/Shift 多列排序、条件筛选、列显隐、舒适/紧凑密度切换、汇总行、CSV 导出、行操作菜单、骨架加载/富空状态/错误态、窄屏卡片式行）、**7 种交互式 SVG 图表**（折线/面积/柱状/分组/堆叠/饼图/环形/散点，支持悬停提示、图例联动与十字准线）、进度条（线性/环形）、diff、tabs、accordion、card、row、timeline、tree、form、quiz、button、callout、badge、code、plot、markdown、image
 - **零依赖** —— 无 CDN、无运行时 npm；全部内联进单个 HTML
 - **CSP 安全** —— `default-src 'none'`，无 `eval`、无外部脚本
 - **主题自适应** —— CSS 变量自动适配 Antigravity 深/浅色主题
@@ -126,7 +126,7 @@ agy-genui/
 
 ## 状态
 
-v1.0.0 —— 基础组件库已实现。规划中（尚未实现）：`three`（3D）、`mermaid`、`video`、`audio`、`carousel`、ECharts 完整 option 模式。以 SKILL.md 的白名单为准。
+v1.2.0 —— 高级数据表全面升级（14 种列类型、工具栏、多列排序、汇总行、CSV 导出、行操作、窄屏卡片模式），配合交互式 SVG 图表与基础组件库完整可用。规划中（尚未实现）：`three`（3D）、`mermaid`、`video`、`audio`、`carousel`、ECharts 完整 option 模式。以 SKILL.md 的白名单为准。
 
 ## 许可证
 
